@@ -54,8 +54,13 @@ export function TimezoneSelectComponent({
 
   const timezones = useMemo(
     () => ({
-      ...(data.length > 0 ? addTimezonesToDropdown(data) : {}),
-      ...(isWebTimezoneSelect ? addTimezonesToDropdown(additionalTimezones) : {}),
+      "America/New_York": "Eastern Time (ET)",
+      "America/Chicago": "Central Time (CT)",
+      "America/Denver": "Mountain Time (MT)",
+      "America/Phoenix": "Arizona (MST)",
+      "America/Los_Angeles": "Pacific Time (PT)",
+      "America/Anchorage": "Alaska Time (AKT)",
+      "Pacific/Honolulu": "Hawaii Time (HT)",
     }),
     [data, isWebTimezoneSelect, additionalTimezones]
   );
@@ -81,8 +86,20 @@ export function TimezoneSelectComponent({
     [props.onChange]
   );
 
+  const TZ_LABELS: Record<string, string> = {
+    "America/New_York": "Eastern Time (ET)",
+    "America/Chicago": "Central Time (CT)",
+    "America/Denver": "Mountain Time (MT)",
+    "America/Phoenix": "Arizona (MST)",
+    "America/Los_Angeles": "Pacific Time (PT)",
+    "America/Anchorage": "Alaska Time (AKT)",
+    "Pacific/Honolulu": "Hawaii Time (HT)",
+  };
   const formatOption = useCallback(
-    (option: unknown) => <p className="truncate">{(option as ITimezoneOption).value.replace(/_/g, " ")}</p>,
+    (option: unknown) => {
+      const v = (option as ITimezoneOption).value;
+      return <p className="truncate">{TZ_LABELS[v] || v.replace(/_/g, " ")}</p>;
+    },
     []
   );
 
