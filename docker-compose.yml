@@ -31,8 +31,6 @@ services:
       - redis-data:/data
     networks:
       - stack
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
 
   calcom:
     image: calcom.docker.scarf.sh/calcom/cal.diy
@@ -77,7 +75,7 @@ services:
     networks:
       - stack
     ports:
-      - "${API_PORT:-80}:${API_PORT:-80}"
+      - "127.0.0.1:${API_PORT:-5555}:${API_PORT:-5555}"
     env_file: .env
     environment:
       - NODE_ENV=${NODE_ENV}
