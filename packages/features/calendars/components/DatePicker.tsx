@@ -191,7 +191,10 @@ const Days = ({
   const getPadding = (day: number) => (browsingDate.set("date", day).day() - weekStart + 7) % 7;
   const totalDays = daysInMonth(browsingDate);
 
-  const showNextMonthDays = isSecondWeekOver && !isCompact;
+  // Karmoxie fork: always show a normal 1st-to-last month grid. Upstream switches to a
+  // rolling "8th of this month into next month" grid after the 15th, which visitors found
+  // disorienting (2026-11-15).
+  const showNextMonthDays = false && isSecondWeekOver && !isCompact;
 
   // Only apply end-of-month logic for main monthly view (not compact sidebar)
   if (showNextMonthDays) {
