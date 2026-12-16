@@ -23,7 +23,7 @@ import { OAuthManager } from "../../_utils/oauth/OAuthManager";
 import { getTokenObjectFromCredential } from "../../_utils/oauth/getTokenObjectFromCredential";
 import { markTokenAsExpired } from "../../_utils/oauth/markTokenAsExpired";
 import { metadata } from "../_metadata";
-import { getZoomAppKeys } from "./getZoomAppKeys";
+import { getZoomAppKeys, getZoomS2SAccessToken } from "./getZoomAppKeys";
 
 const log = logger.getSubLogger({ prefix: ["app-store/zoomvideo/lib/VideoApiAdapter"] });
 
@@ -233,7 +233,6 @@ type ZoomRecurrence = {
 };
 
 const ZoomVideoApiAdapter = (credential: CredentialPayload): VideoApiAdapter => {
-  const tokenResponse = getTokenObjectFromCredential(credential);
 
   const getUserSettings = async () => {
     let userSettings: ZoomUserSettings | undefined;
@@ -375,6 +374,28 @@ const ZoomVideoApiAdapter = (credential: CredentialPayload): VideoApiAdapter => 
   };
 
   const fetchZoomApi = async (endpoint: string, options?: RequestInit) => {
+    // Karmoxie fork: Server-to-Server OAuth (app keys include account_id). One Zoom account
+    // hosts every meeting, so the per-user credential's token is not used.
+    const s2sToken = await getZoomS2SAccessToken();
+    if (s2sToken) {
+      const response = await fetch(`https://api.zoom.us/v2/${endpoint}`, {
+        method: "GET",
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...options?.headers,
+          Authorization: `Bearer ${s2sToken}`,
+        },
+      });
+      const text = await response.text();
+      const json = text ? JSON.parse(text) : {};
+      if (!response.ok) {
+        throw new Error(`Zoom API ${endpoint} failed: ${response.status} ${json?.message ?? ""}`);
+      }
+      return json;
+    }
+
+    const tokenResponse = getTokenObjectFromCredential(credential);
     const auth = new OAuthManager({
       credentialSyncVariables: {
         APP_CREDENTIAL_SHARING_ENABLED: APP_CREDENTIAL_SHARING_ENABLED,
