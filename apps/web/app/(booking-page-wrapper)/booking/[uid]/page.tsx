@@ -15,7 +15,7 @@ import {
 const getData = withAppDirSsr<ClientPageProps>(getServerSideProps);
 
 export const generateMetadata = async ({ params, searchParams }: _PageProps) => {
-  const { bookingInfo, eventType, recurringBookings, orgSlug } = await getData(
+  const { bookingInfo, eventType, recurringBookings, orgSlug, themeBasis } = await getData(
     buildLegacyCtx(await headers(), await cookies(), await params, await searchParams)
   );
   const needsConfirmation = bookingInfo.status === BookingStatus.PENDING && eventType.requiresConfirmation;
@@ -27,7 +27,8 @@ export const generateMetadata = async ({ params, searchParams }: _PageProps) => 
       t(`booking_${needsConfirmation ? "submitted" : "confirmed"}${recurringBookings ? "_recurring" : ""}`),
     false,
     process.env.NEXT_PUBLIC_WEBAPP_URL ?? "",
-    `/booking/${(await params).uid}`
+    `/booking/${(await params).uid}`,
+    themeBasis // Karmoxie fork: organizer username, for per-business branding
   );
 
   return {

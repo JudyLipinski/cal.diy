@@ -6,6 +6,7 @@ import type { AppImageProps, MeetingImageProps } from "@calcom/lib/OgImages";
 import { constructAppImage, constructGenericImage, constructMeetingImage } from "@calcom/lib/OgImages";
 import { IS_CALCOM, WEBAPP_URL, APP_NAME, SEO_IMG_OGIMG, CAL_URL } from "@calcom/lib/constants";
 import { getCalcomUrl } from "@calcom/lib/getCalcomUrl";
+import { getKarmoxieBrand } from "@calcom/lib/karmoxieBrands";
 import { buildCanonical } from "@calcom/lib/next-seo.config";
 import { getTranslation } from "@calcom/i18n/server";
 import { truncateOnWord } from "@calcom/lib/text";
@@ -23,27 +24,30 @@ const _generateMetadataWithoutImage = async (
   getDescription: (t: TFunction<string, undefined>) => string,
   hideBranding?: boolean,
   origin?: string,
-  pathname?: string
+  pathname?: string,
+  brandUsername?: string | null
 ) => {
   const _pathname = pathname ?? "";
   const canonical = buildCanonical({ path: _pathname, origin: origin ?? CAL_URL });
   const t = await getTranslate();
+  // Karmoxie fork: per-business name on booking pages (see @calcom/lib/karmoxieBrands)
+  const brandName = getKarmoxieBrand(brandUsername ?? _pathname)?.name ?? APP_NAME;
 
   const title = getTitle(t);
   const description = getDescription(t);
-  const titleSuffix = `| ${APP_NAME}`;
+  const titleSuffix = `| ${brandName}`;
   const displayedTitle = title.includes(titleSuffix) || hideBranding ? title : `${title} ${titleSuffix}`;
   const metadataBase = new URL(IS_CALCOM ? getCalcomUrl() : WEBAPP_URL);
 
   return {
-    title: title.length === 0 ? APP_NAME : displayedTitle,
+    title: title.length === 0 ? brandName : displayedTitle,
     description,
     alternates: { canonical },
     openGraph: {
       description: truncateOnWord(description, 158),
       url: canonical,
       type: "website",
-      siteName: APP_NAME,
+      siteName: brandName,
       title: displayedTitle,
     },
     metadataBase,
@@ -55,14 +59,16 @@ export const _generateMetadata = async (
   getDescription: (t: TFunction<string, undefined>) => string,
   hideBranding?: boolean,
   origin?: string,
-  pathname?: string
+  pathname?: string,
+  brandUsername?: string | null
 ) => {
   const metadata = await _generateMetadataWithoutImage(
     getTitle,
     getDescription,
     hideBranding,
     origin,
-    pathname
+    pathname,
+    brandUsername
   );
   const image =
     SEO_IMG_OGIMG +
@@ -128,14 +134,16 @@ export const generateMeetingMetadata = async (
   getDescription: (t: TFunction<string, undefined>) => string,
   hideBranding?: boolean,
   origin?: string,
-  pathname?: string
+  pathname?: string,
+  brandUsername?: string | null
 ) => {
   const metadata = await _generateMetadataWithoutImage(
     getTitle,
     getDescription,
     hideBranding,
     origin,
-    pathname
+    pathname,
+    brandUsername
   );
   const image = SEO_IMG_OGIMG + (await constructMeetingImage(meeting));
 
@@ -154,14 +162,16 @@ export const generateAppMetadata = async (
   getDescription: (t: TFunction<string, undefined>) => string,
   hideBranding?: boolean,
   origin?: string,
-  pathname?: string
+  pathname?: string,
+  brandUsername?: string | null
 ) => {
   const metadata = await _generateMetadataWithoutImage(
     getTitle,
     getDescription,
     hideBranding,
     origin,
-    pathname
+    pathname,
+    brandUsername
   );
 
   const image = SEO_IMG_OGIMG + (await constructAppImage({ ...app, description: metadata.description }));

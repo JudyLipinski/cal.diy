@@ -7,6 +7,7 @@ import { formatEventFromTime } from "@calcom/features/bookings/Booker/utils/date
 import type { BookerEvent } from "@calcom/features/bookings/types";
 import ServerTrans from "@calcom/lib/components/ServerTrans";
 import { APP_NAME, WEBSITE_PRIVACY_POLICY_URL, WEBSITE_TERMS_URL } from "@calcom/lib/constants";
+import { getKarmoxieBrand } from "@calcom/lib/karmoxieBrands";
 import { ErrorCode } from "@calcom/lib/errorCodes";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import type { TimeFormat } from "@calcom/lib/timeFormat";
@@ -72,6 +73,10 @@ export const BookEventForm = ({
   const bookingData = useBookerStoreContext((state) => state.bookingData);
   const rescheduleUid = useBookerStoreContext((state) => state.rescheduleUid);
   const username = useBookerStoreContext((state) => state.username);
+  // Karmoxie fork: another business's booking page shows its own name and policies, not Desk Ready's.
+  const brand = getKarmoxieBrand(username);
+  const termsUrl = brand?.termsUrl ?? WEBSITE_TERMS_URL;
+  const privacyUrl = brand?.privacyUrl ?? WEBSITE_PRIVACY_POLICY_URL;
   const isPlatformBookerEmbed = useIsPlatformBookerEmbed();
   const { timeFormat, timezone } = useBookerTime();
 
@@ -179,19 +184,19 @@ export const BookEventForm = ({
             <ServerTrans
               t={t}
               i18nKey="signing_up_terms"
-              values={{ appName: APP_NAME }}
+              values={{ appName: brand?.name ?? APP_NAME }}
               components={[
                 <Link
                   className="text-emphasis hover:underline"
                   key="terms"
-                  href={`${WEBSITE_TERMS_URL}`}
+                  href={termsUrl}
                   target="_blank">
                   Terms
                 </Link>,
                 <Link
                   className="text-emphasis hover:underline"
                   key="privacy"
-                  href={`${WEBSITE_PRIVACY_POLICY_URL}`}
+                  href={privacyUrl}
                   target="_blank">
                   Privacy Policy.
                 </Link>,
@@ -206,7 +211,7 @@ export const BookEventForm = ({
             <Link
               className="text-emphasis hover:underline"
               key="terms"
-              href={`${WEBSITE_TERMS_URL}`}
+              href={termsUrl}
               target="_blank">
               {t("terms")}
             </Link>{" "}
@@ -214,7 +219,7 @@ export const BookEventForm = ({
             <Link
               className="text-emphasis hover:underline"
               key="privacy"
-              href={`${WEBSITE_PRIVACY_POLICY_URL}`}
+              href={privacyUrl}
               target="_blank">
               {t("privacy_policy")}
             </Link>
